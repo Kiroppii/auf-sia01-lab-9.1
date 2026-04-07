@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Listings</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            padding: 20px; 
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #f9f9f9;
+        }
+        .job-card { 
+            background: white;
+            border: 1px solid #ddd; 
+            border-radius: 8px; 
+            padding: 20px; 
+            margin-bottom: 20px; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .job-title { 
+            font-size: 1.5em; 
+            font-weight: bold; 
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .apply-btn { 
+            background-color: #007bff; 
+            color: white; 
+            padding: 10px 15px; 
+            text-decoration: none; 
+            border-radius: 5px; 
+            display: inline-block;
+            margin-top: 10px;
+        }
+        .apply-btn:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <h1>Available Job Postings</h1>
+    
+    <div id="jobs-container">Fetching jobs from Supabase...</div>
+
+    <script>
+        const SUPABASE_URL = 'https://wbsiyymppvkcxlxskcve.supabase.co'; 
+        const SUPABASE_ANON_KEY = 'sb_publishable_1sGCDUBVyve_GxxQl1CVQA_HLN8OBoj'; 
+
+        fetch(`${SUPABASE_URL}/rest/v1/jobs`, {
+            headers: {
+                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+            }
+        })
+        .then(res => {
+            if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+            return res.json();
+        })
+        .then(data => {
+            const container = document.getElementById('jobs-container');
+            container.innerHTML = ''; 
+            
+            if (data.length === 0) {
+                container.innerHTML = '<p>No job postings available.</p>';
+                return;
+            }
+
+            data.forEach(job => {
+                const jobCard = document.createElement('div');
+                jobCard.className = 'job-card';
+                
+                jobCard.innerHTML = `
+                    <div class="job-title">${job.position}</div>
+                    <p><strong>Description:</strong> ${job.description}</p>
+                    <p><strong>Salary:</strong> ₱${job.salary}</p>
+                    <p><strong>Closing Date:</strong> ${job.ends_at}</p>
+                    <a href="job.html?id=${job.id}" class="apply-btn">View Details & Apply</a>
+                `;
+                
+                container.appendChild(jobCard);
+            });
+        })
+        .catch(error => {
+            console.error('Error fetching jobs:', error);
+            document.getElementById('jobs-container').innerText = 'Failed to load job listings. Please check if your Row Level Security (RLS) is set to allow SELECT.';
+        });
+    </script>
+</body>
+</html>

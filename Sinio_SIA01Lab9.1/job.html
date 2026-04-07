@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Details</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            padding: 20px; 
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #f9f9f9;
+        }
+        .details-container { 
+            background: white;
+            border: 1px solid #ddd; 
+            padding: 30px; 
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            text-decoration: none;
+            color: #555;
+        }
+        .back-link:hover { text-decoration: underline; }
+        .apply-btn { 
+            background-color: #28a745; 
+            color: white; 
+            border: none; 
+            padding: 12px 20px; 
+            font-size: 16px; 
+            cursor: pointer; 
+            border-radius: 5px;
+            margin-top: 20px;
+            width: 100%;
+        }
+        .apply-btn:hover { background-color: #218838; }
+    </style>
+</head>
+<body>
+    <div id="job-details" class="details-container">Loading job information...</div>
+
+    <script>
+        const SUPABASE_URL = 'https://wbsiyymppvkcxlxskcve.supabase.co'; 
+        const SUPABASE_ANON_KEY = 'sb_publishable_1sGCDUBVyve_GxxQl1CVQA_HLN8OBoj'; 
+
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const jobId = urlParams.get('id');
+
+        if (jobId) {
+            fetch(`${SUPABASE_URL}/rest/v1/jobs?id=eq.${jobId}`, {
+                headers: {
+                    'apikey': SUPABASE_ANON_KEY,
+                    'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+                }
+            })
+            .then(res => {
+                if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+                return res.json();
+            })
+            .then(data => {
+                const container = document.getElementById('job-details');
+                
+                if (data.length > 0) {
+                    const job = data[0]; 
+                    container.innerHTML = `
+                        <a href="index.html" class="back-link">← Back to Listings</a>
+                        <h1 style="margin-top:0;">${job.position}</h1>
+                        <p><strong>Description:</strong><br> ${job.description}</p>
+                        <p><strong>Salary:</strong> ₱${job.salary}</p>
+                        <p><strong>Application Deadline:</strong> ${job.ends_at}</p>
+                        <hr style="border-top: 1px solid #eee; margin: 20px 0;">
+                        <button class="apply-btn" onclick="alert('Ready for Step 4 (Dropbox Integration)!')">Apply for this Job</button>
+                    `;
+                } else {
+                    container.innerHTML = '<h2>Job not found.</h2><a href="index.html" class="back-link">Go back to listings</a>';
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching job details:', error);
+                document.getElementById('job-details').innerHTML = '<h2>Error loading job details.</h2><a href="index.html" class="back-link">Go back to listings</a>';
+            });
+        } else {
+            document.getElementById('job-details').innerHTML = '<h2>No job selected.</h2><a href="index.html" class="back-link">Go back to listings</a>';
+        }
+    </script>
+</body>
+</html>
